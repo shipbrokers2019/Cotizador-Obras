@@ -1,4 +1,4 @@
-const CACHE = "cotizador-apu-v9";
+const CACHE = "cotizador-apu-v10";
 const FILES = [
   "./",
   "./index.html",

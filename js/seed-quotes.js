@@ -4,7 +4,7 @@ function exampleData(){
   const config = {empresa: "Mi Empresa C.A.", rif: "J-00000000-0", telefono: "", email: "", direccion: "Valencia, Carabobo",
     moneda: "USD", tasa: REF_TASA, fcas: 110, bono: 0, admin: 15, utilidad: 10, iva: 16, validez: 7,
     condiciones: "Precios sujetos a variación según disponibilidad de materiales. Forma de pago: 50 % de anticipo y 50 % contra entrega."};
-  return {config: {...config, seedVersion: SEED_VERSION}, catalog: refItems(), quotes: [pliegoQuote(config, "COT-2026-005"), officeQuote(config, "COT-2026-004"), ...seedQuotes(config, ["COT-2026-001", "COT-2026-002", "COT-2026-003"])], library: seedLibrary(config)};
+  return {config: {...config, seedVersion: SEED_VERSION}, catalog: refItems(), quotes: [superOctanosQuote(config, "COT-2026-006"), pliegoQuote(config, "COT-2026-005"), officeQuote(config, "COT-2026-004"), ...seedQuotes(config, ["COT-2026-001", "COT-2026-002", "COT-2026-003"])], library: seedLibrary(config)};
 }
 function seedQuotes(c, nums){
   const ref = (t, d) => { const r = REF.find(x => x[0] === t && x[1] === d); if(!r) throw new Error("Insumo no encontrado: " + d); return r; };
@@ -272,10 +272,53 @@ function officeQuote(c, numero){
       P("25", "Limpieza final y entrega", "m2", 90, 120, [], [H()], [w("Obrero general", 2)])
     ]};
 }
+function superOctanosQuote(c, numero){
+  const ref = (t, d) => { const r = REF.find(x => x[0] === t && x[1] === d); if(!r) throw new Error("Insumo no encontrado: " + d); return r; };
+  const m = (d, cant, desp = 0) => { const r = ref("mat", d); return {desc: d, unidad: r[2], cant, desp, costo: r[3]}; };
+  const e = (d, cant = 1, dep = 1) => ({desc: d, cant, costo: ref("eq", d)[3], dep});
+  const w = (d, cant = 1) => ({desc: d, cant, jornal: ref("mo", d)[3]});
+  const P = (capitulo, codigo, desc, unidad, cantidad, rend, mat, eq, mo) => ({id: uid8(), capitulo, codigo, desc, unidad, cantidad, rend, mat, eq, mo});
+  const eqQA = [
+    e("Kit de metrología e inspección dimensional QA/QC (micrómetro, vernier, galgas)", 1, 1),
+    e("Transporte y entrega en Planta Super Octanos (Complejo José Antonio Anzoátegui)", 1, 1)
+  ];
+  const moQA = [
+    w("Especialista en equipos rotativos / inspección QA-QC (API 610/682)", 1),
+    w("Coordinador de procura técnica y logística aduanal", 1)
+  ];
+  const emb = () => m("Embalaje industrial anticorrosivo, preservación VCI y etiquetado trazable", 1, 0);
+  return {
+    id: uid8(), numero, estado: "borrador", fecha: today(), validez: 90, tasa: REF_TASA, vals: [],
+    cliente: "Super Octanos, C.A.",
+    clienteRif: "J-00250601-6",
+    clienteTel: "0426-582.52.43",
+    clienteEmail: "SOCTANOS@SUPEROCTANOS.COM.VE",
+    clienteDir: "Complejo Petroquímico José Antonio Anzoátegui, Av. Rómulo Betancourt, Edificio Administrativo Super Octanos, Barcelona, Edo. Anzoátegui",
+    obra: "RDC 1214184 — Repuestos Flowserve para Bomba 800-P-2AB",
+    ubicacion: "Complejo Petroquímico José Antonio Anzoátegui, Barcelona, Edo. Anzoátegui",
+    notas: "Contratación Directa con Comparación de Oferta N.° RDC 1214184 (Super Octanos, C.A.). Plazo de entrega: 30 días continuos. Validez de la oferta: 90 días continuos. Forma de pago: En Bolívares a tasa BCV del día de pago (o multimoneda según disponibilidad), sin anticipo (Puntos 12, 13 y 27.8). Tasa oficial BCV aplicada: Bs. 928,5454 / US$ (fecha valor 30/11/2026). Presupuesto Base del pliego: US$ 7.160,00 sin IVA (US$ 8.305,60 con IVA). Nota: La pág. 29 del pliego (Anexo B – Especificaciones Técnicas) no incluía números de parte; las 6 partidas corresponden al kit de mantenimiento mayor referencial para bomba centrífuga vertical Flowserve 800-P-2AB (servicio de isobutano, API 610 / API 682) con precios de mercado noviembre 2026.",
+    fcas: 110, bono: 0, admin: 15, utilidad: 10, iva: 16, antPct: 0, retPct: 0,
+    updated: Date.now(),
+    partidas: [
+      P("01. Sello Mecánico API 682", "1", "Sello Mecánico de Cartucho API 682, OEM Flowserve (Serie ISC2-682 o equivalente para servicio de isobutano, caras SiC/Carbón, elastómeros FKM/Viton) — Bomba 800-P-2AB", "und", 1, 2,
+        [m("Sello mecánico de cartucho API 682 OEM Flowserve (Bomba 800-P-2AB)", 1), emb()], eqQA, moQA),
+      P("02. Componentes Hidráulicos y de Desgaste", "2", "Camisa de Eje (Shaft Sleeve) en acero inoxidable AISI 316L endurecido, OEM Flowserve — Bomba 800-P-2AB", "und", 1, 3,
+        [m("Camisa de eje (Shaft Sleeve) AISI 316L OEM Flowserve (Bomba 800-P-2AB)", 1), emb()], eqQA, moQA),
+      P("02. Componentes Hidráulicos y de Desgaste", "3", "Juego de Anillos de Desgaste de Carcasa e Impulsor (Wear Rings) en aleación API 610, OEM Flowserve — Bomba 800-P-2AB", "jgo", 1, 3,
+        [m("Juego de anillos de desgaste (Wear Rings) API 610 OEM Flowserve", 1), emb()], eqQA, moQA),
+      P("02. Componentes Hidráulicos y de Desgaste", "4", "Bujes de Garganta y Cojinetes de Eje de Línea (Throat & Line Shaft Bushings) en carbón-grafito/bronce, OEM Flowserve — Bomba 800-P-2AB", "jgo", 2, 4,
+        [m("Bujes de garganta y cojinetes de eje de línea carbón-grafito/bronce OEM Flowserve", 1), emb()], eqQA, moQA),
+      P("03. Rodamientos y Kit de Sellado", "5", "Juego de Rodamientos Radiales y de Empuje Axial (Thrust & Radial Bearings) servicio pesado API 610 — Bomba 800-P-2AB", "jgo", 1, 3,
+        [m("Juego de rodamientos radiales y de empuje axial servicio pesado API 610", 1), emb()], eqQA, moQA),
+      P("03. Rodamientos y Kit de Sellado", "6", "Kit Completo de Empacaduras, Juntas Espirometálicas y O-Rings (Overhaul Gasket & O-Ring Kit) — Bomba 800-P-2AB", "jgo", 1, 4,
+        [m("Kit completo de empacaduras, juntas espirometálicas y O-Rings (Bomba 800-P-2AB)", 1), emb()], eqQA, moQA)
+    ]
+  };
+}
 function toModel(p){ const c = JSON.parse(JSON.stringify(p)); c.id = uid8(); c.cantidad = 1; delete c.codigo; delete c.medidas; return c; }
 function seedLibrary(c){
   const seen = new Set(), out = [];
-  [...seedQuotes(c, ["a", "b", "c"]), officeQuote(c, "d"), pliegoQuote(c, "e")].forEach(q => q.partidas.forEach(p => { const k = p.desc.toLowerCase(); if(!seen.has(k)){ seen.add(k); out.push(toModel(p)); } }));
+  [...seedQuotes(c, ["a", "b", "c"]), officeQuote(c, "d"), pliegoQuote(c, "e"), superOctanosQuote(c, "f")].forEach(q => q.partidas.forEach(p => { const k = p.desc.toLowerCase(); if(!seen.has(k)){ seen.add(k); out.push(toModel(p)); } }));
   return out;
 }
 function migrateSeed(){
@@ -302,6 +345,13 @@ function migrateSeed(){
     state.quotes = [pq, ...state.quotes];
     const have = new Set(state.library.map(p => String(p.desc).toLowerCase()));
     pq.partidas.forEach(p => { if(!have.has(p.desc.toLowerCase())){ have.add(p.desc.toLowerCase()); state.library.push(toModel(p)); } });
+  }
+  if(v < 6){
+    const sq = superOctanosQuote(state.config, nextNumero());
+    state.quotes = [sq, ...state.quotes];
+    if(num(state.config.tasa) < REF_TASA) state.config.tasa = REF_TASA;
+    const have = new Set(state.library.map(p => String(p.desc).toLowerCase()));
+    sq.partidas.forEach(p => { if(!have.has(p.desc.toLowerCase())){ have.add(p.desc.toLowerCase()); state.library.push(toModel(p)); } });
   }
   mergeRef();
   state.config.seedVersion = SEED_VERSION;

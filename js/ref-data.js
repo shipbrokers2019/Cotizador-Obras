@@ -1,7 +1,7 @@
 "use strict";
 /* ---------- precios de referencia Venezuela (USD, punto medio de rangos publicados) ---------- */
-const REF_FECHA = "15/11/2026";
-const REF_TASA = 901.62; /* BCV, 11/11/2026 */
+const REF_FECHA = "28/11/2026";
+const REF_TASA = 928.5454; /* BCV, 28/11/2026 (fecha valor 30/11/2026) */
 const F_TAB = "Ref. OneEstimate 2026 (punto medio)";
 const F_EST = "Estimado, verificar con proveedor";
 const REF = [
@@ -240,9 +240,20 @@ const REF = [
   ["mat", "Tubería de cobre 3/8\" y 3/4\" con aislante Rubatex (par, por ml)", "m", 16.00, F_EST],
   ["mat", "Estuco acrílico para exteriores (cuñete 5 gal)", "cñt", 38.00, F_EST],
   ["mat", "Ventana de aluminio T8000/T4000 con vidrio templado 6 mm (por m2)", "m2", 140.00, F_EST],
-  ["mat", "Puerta de aluminio T8000 con vidrio templado 5 mm (por m2)", "m2", 160.00, F_EST]
+  ["mat", "Puerta de aluminio T8000 con vidrio templado 5 mm (por m2)", "m2", 160.00, F_EST],
+  ["mat", "Sello mecánico de cartucho API 682 OEM Flowserve (Bomba 800-P-2AB)", "und", 2150.00, F_EST],
+  ["mat", "Camisa de eje (Shaft Sleeve) AISI 316L OEM Flowserve (Bomba 800-P-2AB)", "und", 530.00, F_EST],
+  ["mat", "Juego de anillos de desgaste (Wear Rings) API 610 OEM Flowserve", "jgo", 640.00, F_EST],
+  ["mat", "Bujes de garganta y cojinetes de eje de línea carbón-grafito/bronce OEM Flowserve", "jgo", 275.00, F_EST],
+  ["mat", "Juego de rodamientos radiales y de empuje axial servicio pesado API 610", "jgo", 615.00, F_EST],
+  ["mat", "Kit completo de empacaduras, juntas espirometálicas y O-Rings (Bomba 800-P-2AB)", "jgo", 365.00, F_EST],
+  ["mat", "Embalaje industrial anticorrosivo, preservación VCI y etiquetado trazable", "und", 18.00, F_EST],
+  ["eq", "Kit de metrología e inspección dimensional QA/QC (micrómetro, vernier, galgas)", "día", 25.00, F_EST],
+  ["eq", "Transporte y entrega en Planta Super Octanos (Complejo José Antonio Anzoátegui)", "día", 65.00, F_EST],
+  ["mo", "Especialista en equipos rotativos / inspección QA-QC (API 610/682)", "jornal", 45.00, F_EST],
+  ["mo", "Coordinador de procura técnica y logística aduanal", "jornal", 30.00, F_EST]
 ];
-const SEED_VERSION = 5;
+const SEED_VERSION = 6;
 const refItems = () => REF.map(([tipo, desc, unidad, costo, f]) => ({id: uid8(), tipo, desc, unidad, costo, fuente: `${f} · ${REF_FECHA}`}));
 function mergeRef(){
   let add = 0, upd = 0;
